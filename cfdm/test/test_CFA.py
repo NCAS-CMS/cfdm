@@ -442,6 +442,28 @@ class CFATest(unittest.TestCase):
                 cfdm.write(f, cfa_file)
                 write = False
 
+    def test_CFA_write_file_object_fragment(self):
+        """Test writing aggregations from file-object datasets."""
+        import fsspec
+
+        cfdm.write(self.f0, tmpfile1)
+        f = cfdm.read(
+            tmpfile1,
+            filesystem=fsspec.filesystem("local"),
+            cfa_write="field",
+        )[0]
+
+        # The array's file name is a file-like object
+        a = f.data.source()
+        self.assertNotIsInstance(a.get_filename(), str)
+        self.assertIsInstance(
+            a.get_filename(normalise=True, to_string=True), str
+        )
+
+        cfdm.write(f, cfa_file, cfa={"constructs": "field", "uri": "absolute"})
+        g = cfdm.read(cfa_file)[0]
+        self.assertTrue(g.equals(self.f0))
+
 
 if __name__ == "__main__":
     print("Run date:", datetime.datetime.now())

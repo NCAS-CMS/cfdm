@@ -7359,7 +7359,9 @@ class NetCDFWrite(NetCDFMetaBlockSize, NetCDFWriteUgrid, IOWrite):
                 fragment = data[index].compute(_force_to_memory=False)
                 try:
                     dataset_name, address, is_subspace, f_index = (
-                        fragment.get_filename(normalise=normalise),
+                        fragment.get_filename(
+                            normalise=normalise, to_string=True
+                        ),
                         fragment.get_address(),
                         fragment.is_subspace(),
                         fragment.index(),

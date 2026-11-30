@@ -189,7 +189,9 @@ class FragmentFileArray(
             f"{error}"
         )
 
-    def get_filename(self, normalise=False, default=AttributeError()):
+    def get_filename(
+        self, normalise=False, default=AttributeError(), to_string=False
+    ):
         """The name of the file containing the fragment.
 
         .. versionadded:: (cfdm) 1.12.0.0
@@ -197,6 +199,10 @@ class FragmentFileArray(
         :Parameters:
 
             {{normalise: `bool`, optional}}
+
+            {{to_string: `bool`, optional}}
+
+                .. versionadded:: (cfdm) NEXTVERSION
 
             default: optional
                 Return the value of the *default* parameter if there
@@ -210,7 +216,9 @@ class FragmentFileArray(
                 The file name.
 
         """
-        filename = super().get_filename(normalise=False, default=None)
+        filename = super().get_filename(
+            normalise=False, default=None, to_string=to_string
+        )
         if filename is None:
             if default is None:
                 return
