@@ -1,3 +1,14 @@
+Version NEXTVERSION
+-------------------
+
+**2026-12-??**
+
+* Fix ``quadratic_latitude_longitude`` subsampling interpolation when
+  ``location_use_3d_cartesian`` is unset
+  (https://github.com/NCAS-CMS/cfdm/issues/449)
+
+----
+
 Version 1.13.4.0
 ----------------
 
