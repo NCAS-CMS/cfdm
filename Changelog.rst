@@ -6,6 +6,9 @@ Version NEXTVERSION
 * Fix bug in `cfdm.write` that prevented the writing of aggregation
   variables from remote datasets
   (https://github.com/NCAS-CMS/cfdm/issues/446)
+* Fix ``quadratic_latitude_longitude`` subsampling interpolation when
+  ``location_use_3d_cartesian`` is unset
+  (https://github.com/NCAS-CMS/cfdm/issues/449)
 
 ----
 
