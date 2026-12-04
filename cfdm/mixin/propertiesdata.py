@@ -791,7 +791,7 @@ class PropertiesData(Properties):
 
         return set()
 
-    def get_filenames(self, normalise=True):
+    def get_filenames(self, normalise=True, to_string=False):
         """Return the name of the file or files containing the data.
 
         :Parameters:
@@ -799,6 +799,10 @@ class PropertiesData(Properties):
             {{normalise: `bool`, optional}}
 
                 .. versionadded:: (cfdm) 1.12.0.0
+
+            {{to_string: `bool`, optional}}
+
+                .. versionadded:: (cfdm) NEXTVERSION
 
         :Returns:
 
@@ -808,7 +812,7 @@ class PropertiesData(Properties):
         """
         data = self.get_data(None, _units=False, _fill_value=False)
         if data is not None:
-            return data.get_filenames(normalise=normalise)
+            return data.get_filenames(normalise=normalise, to_string=to_string)
 
         return set()
 

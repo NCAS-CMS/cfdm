@@ -442,7 +442,9 @@ class CompressedArray(Array):
         """
         return {"data": self.source().copy()}
 
-    def get_filename(self, normalise=False, default=AttributeError()):
+    def get_filename(
+        self, normalise=False, default=AttributeError(), to_string=False
+    ):
         """Return the name of the file containing the compressed data.
 
         .. versionadded:: (cfdm) 1.10.0.2
@@ -461,6 +463,10 @@ class CompressedArray(Array):
 
                 .. versionadded:: (cfdm) 1.12.0.0
 
+            {{to_string: `bool`, optional}}
+
+                .. versionadded:: (cfdm) NEXTVERSION
+
         :Returns:
 
             `str`
@@ -471,7 +477,9 @@ class CompressedArray(Array):
         if data is None:
             return set()
 
-        filenames = data.get_filenames(normalise=normalise)
+        filenames = data.get_filenames(
+            normalise=normalise, to_string=to_string
+        )
         if len(filenames) != 1:
             if default is None:
                 return

@@ -1,5 +1,6 @@
-from os import sep
+from os import fspath, sep
 from os.path import join
+from pathlib import PurePath
 
 from cfdm.functions import _DEPRECATION_ERROR_METHOD, abspath, dirname
 
@@ -376,7 +377,9 @@ class FileArray(Array):
 
         return dirname(filename)
 
-    def get_filename(self, normalise=False, default=AttributeError()):
+    def get_filename(
+        self, normalise=False, default=AttributeError(), to_string=False
+    ):
         """The name of the file containing the array.
 
         .. versionadded:: (cfdm) 1.10.0.2
@@ -386,6 +389,10 @@ class FileArray(Array):
             {{normalise: `bool`, optional}}
 
                 .. versionadded:: (cfdm) 1.12.0.0
+
+            {{to_string: `bool`, optional}}
+
+                .. versionadded:: (cfdm) NEXTVERSION
 
             default: optional
                 Return the value of the *default* parameter if there
@@ -408,6 +415,18 @@ class FileArray(Array):
                 default, f"{self.__class__.__name__} has no file name"
             )
 
+        if to_string and not isinstance(filename, str):
+            filename = self._filename_to_string(filename)
+            if filename is None:
+                if default is None:
+                    return
+
+                return self._default(
+                    default,
+                    f"{self.__class__.__name__} file name can't be "
+                    "converted to a string",
+                )
+
         if normalise and isinstance(filename, str):
             protocol = None
             filesystem = self.get_filesystem()
@@ -421,6 +440,42 @@ class FileArray(Array):
                 filename = abspath(filename)
 
         return filename
+
+    @staticmethod
+    def _filename_to_string(filename):
+        """Convert a non-string file name to a string, if possible.
+
+        .. versionadded:: (cfdm) NEXTVERSION
+
+        :Parameters:
+
+            filename:
+                A file name that is not a `str`, such as a path-like
+                object or a file-like object (e.g. an `fsspec` file).
+
+        :Returns:
+
+            `str` or `None`
+                The file name, or `None` if it can't be converted.
+
+        """
+        try:
+            return fspath(filename)
+        except TypeError:
+            pass
+
+        # e.g. fsspec.implementations.http.HTTPFile has a 'url'
+        # attribute, and fsspec local, S3, etc. file objects have a
+        # 'path' attribute.
+        for attr in ("url", "path"):
+            value = getattr(filename, attr, None)
+            if isinstance(value, str):
+                return value
+
+            if isinstance(value, PurePath):
+                return fspath(value)
+
+        return None
 
     def get_mask(self):
         """Whether or not to automatically mask the data.

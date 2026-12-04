@@ -2045,7 +2045,7 @@ class Field(
 
         return domain
 
-    def get_filenames(self, normalise=True):
+    def get_filenames(self, normalise=True, to_string=False):
         """Return the names of the files containing the data.
 
         The names of the files containing the data of the field
@@ -2056,6 +2056,10 @@ class Field(
             {{normalise: `bool`, optional}}
 
                 .. versionadded:: (cfdm) 1.12.0.0
+
+            {{to_string: `bool`, optional}}
+
+                .. versionadded:: (cfdm) NEXTVERSION
 
         :Returns:
 
@@ -2073,10 +2077,12 @@ class Field(
         {'temp_file.nc'}
 
         """
-        out = super().get_filenames(normalise=normalise)
+        out = super().get_filenames(normalise=normalise, to_string=to_string)
 
         for c in self.constructs.filter_by_data(todict=True).values():
-            out.update(c.get_filenames(normalise=normalise))
+            out.update(
+                c.get_filenames(normalise=normalise, to_string=to_string)
+            )
 
         return out
 

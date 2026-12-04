@@ -1677,6 +1677,12 @@ _docstring_substitution_definitions = {
     "{{normalise: `bool`, optional}}": """normalise: `bool`, optional
                 If True then normalise to an absolute path. If False
                 (the default) then no normalisation is done.""",
+    # to_string
+    "{{to_string: `bool`, optional}}": """to_string: `bool`, optional
+                If True then a file name that is not a string (e.g. a
+                path-like or file-like object) is converted to a
+                string, if possible. If False (the default) then the
+                file name is returned as stored.""",
     # replace old
     "{{replace old: `str` or `None`, optional}}": """old: `str` or `None`, optional
                 The base directory structure to be replaced by
