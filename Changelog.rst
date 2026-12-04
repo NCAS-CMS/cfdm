@@ -1,3 +1,14 @@
+Version NEXTVERSION
+-------------------
+
+**2027-??-??**
+
+* Fix bug in `cfdm.write` that prevented the writing of aggregation
+  variables from remote datasets
+  (https://github.com/NCAS-CMS/cfdm/issues/446)
+
+----
+
 Version 1.13.4.0
 ----------------
 

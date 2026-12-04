@@ -911,7 +911,7 @@ class Domain(
 
         return axes
 
-    def get_filenames(self, normalise=True):
+    def get_filenames(self, normalise=True, to_string=False):
         """Return the file names containing the metadata construct data.
 
         :Parameters:
@@ -919,6 +919,10 @@ class Domain(
             {{normalise: `bool`, optional}}
 
                 .. versionadded:: (cfdm) 1.12.0.0
+
+            {{to_string: `bool`, optional}}
+
+                .. versionadded:: (cfdm) NEXTVERSION
 
         :Returns:
 
@@ -939,7 +943,9 @@ class Domain(
         out = set()
 
         for c in self.constructs.filter_by_data(todict=True).values():
-            out.update(c.get_filenames(normalise=normalise))
+            out.update(
+                c.get_filenames(normalise=normalise, to_string=to_string)
+            )
 
         return out
 
