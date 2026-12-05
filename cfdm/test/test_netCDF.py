@@ -32,6 +32,12 @@ atexit.register(_remove_tmpfiles)
 class NetCDFTest(unittest.TestCase):
     """Unit test for the NetCDF class."""
 
+    def test_read_compliance_message_codes_are_unique(self):
+        from cfdm.read_write.netcdf.netcdfread import NetCDFRead
+
+        for codes in (NetCDFRead._code0, NetCDFRead._code1):
+            self.assertEqual(len(codes), len(set(codes.values())))
+
     def setUp(self):
         """Preparations called immediately before each test method."""
         # Disable log messages to silence expected warnings

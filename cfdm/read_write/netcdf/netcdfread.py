@@ -107,8 +107,8 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
         "Geometry variable": 180,
         "geometry attribute": 181,
         "Node coordinate variable": 190,
-        "Tie points coordinate variable": 200,
-        "Bounds tie points variable": 201,
+        "Tie points coordinate variable": 202,
+        "Bounds tie points variable": 203,
         "Quantization variable": 211,
         # Purely structural
         "Compressed dimension": 300,
