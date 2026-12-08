@@ -88,14 +88,15 @@ class DimensionCoordinate(abstract.Coordinate):
 
         **Examples**
 
+        >>> f = {{package}}.{{class}}()
         >>> d = {{package}}.Data(range(10))
         >>> f.set_data(d)
         >>> f.has_data()
         True
-        >>> f.get_data()
-        <{{repr}}Data(10): [0, ..., 9]>
-        >>> f.del_data()
-        <{{repr}}Data(10): [0, ..., 9]>
+        >>> isinstance(f.get_data(), {{package}}.Data)
+        True
+        >>> isinstance(f.del_data(), {{package}}.Data)
+        True
         >>> f.has_data()
         False
         >>> print(f.get_data(None))

@@ -3,6 +3,8 @@ Version NEXTVERSION
 
 **2027-??-??**
 
+* Make core dimension coordinate examples executable
+  (https://github.com/NCAS-CMS/cfdm/issues/123)
 * Fix bug in `cfdm.write` that prevented the writing of aggregation
   variables from remote datasets
   (https://github.com/NCAS-CMS/cfdm/issues/446)
