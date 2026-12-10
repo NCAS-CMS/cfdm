@@ -6,6 +6,9 @@ Version NEXTVERSION
 * Fix bug in `cfdm.write` that prevented the writing of aggregation
   variables from remote datasets
   (https://github.com/NCAS-CMS/cfdm/issues/446)
+* Fix bug in `cfdm.read` that prevented the reading of aggregation
+  variables from a remote aggregation file
+  (https://github.com/NCAS-CMS/cfdm/issues/446)
 
 ----
 
