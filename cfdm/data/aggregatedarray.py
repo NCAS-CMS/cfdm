@@ -829,7 +829,9 @@ class AggregatedArray(abstract.FileArray):
         if fragment_type == "uri":
             # Get the directory of the aggregation file as an absolute
             # URI
-            aggregation_file_directory = dirname(self.get_filename())
+            aggregation_file_directory = dirname(
+                self.get_filename(to_string=True)
+            )
             if not isuri(aggregation_file_directory):
                 aggregation_file_directory = uricompose(
                     scheme="file",
