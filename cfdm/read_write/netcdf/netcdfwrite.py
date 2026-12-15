@@ -536,21 +536,11 @@ class NetCDFWrite(NetCDFMetaBlockSize, NetCDFWriteUgrid, IOWrite):
         For example, if variable.dtype is 'float32', then 'f4' will be
         returned.
 
-        For a NETCDF4 format dataset, numpy string data types will
-        either return `str` regardless of the numpy string length (and
-        a netCDF4 string type variable will be created) or, if
-        `self.write_vars['string']`` is `False`, ``'S1'`` (see below).
-
-        For all other output netCDF formats (such NETCDF4_CLASSIC,
-        NETCDF3_64BIT, etc.) numpy string data types will return 'S1'
-        regardless of the numpy string length. This means that the
-        required conversion of multi-character datatype numpy arrays into
-        single-character datatype numpy arrays (with an extra trailing
-        dimension) is expected to be done elsewhere (currently in the
-        _write_netcdf_variable method).
-
-        If the input variable has no `!dtype` attribute (or it is
-        None) then 'S1' is returned, or `str` for NETCDF datasets.
+        For NETCDF4 and XARRAY, numpy string data types return `str`
+        when ``self.write_vars['string']`` is True, or ``'S1'``
+        otherwise.  For ZARR3 they always return `str`. Other formats
+        return ``'S1'``, and `_transform_strings` adds a trailing
+        string-length dimension.
 
         :Parameters:
 
@@ -579,7 +569,7 @@ class NetCDFWrite(NetCDFMetaBlockSize, NetCDFWriteUgrid, IOWrite):
         dtype = getattr(data, "dtype", None)
         if dtype is None or dtype.kind in "SU":
             fmt = g["fmt"]
-            if fmt == "NETCDF4" and g["string"]:
+            if g["string"] and fmt in ("NETCDF4", "XARRAY"):
                 return str
 
             if fmt == "ZARR3":
@@ -3648,8 +3638,8 @@ class NetCDFWrite(NetCDFMetaBlockSize, NetCDFWriteUgrid, IOWrite):
             # --------------------------------------------------------
             # Convert a string data type numpy array into a character
             # data type ('S1') numpy array with an extra trailing
-            # dimension. Note that for NETCDF4 output files, datatype
-            # is str, so this conversion does not happen.
+            # dimension. This conversion is skipped when datatype is
+            # str.
             # --------------------------------------------------------
             array = self.implementation.get_array(data)
             array = self._numpy_compressed(array)
@@ -5731,15 +5721,11 @@ class NetCDFWrite(NetCDFMetaBlockSize, NetCDFWriteUgrid, IOWrite):
 
             string: `bool`, optional
                 By default string-valued construct data are written as
-                netCDF arrays of type string if the output dataset
-                format is ``'NETCDF4'`` or ``'ZARR3'``, or of type
-                char with an extra dimension denoting the maximum
-                string length for any other output dataset format (see
-                the *fmt* parameter). If *string* is False then
-                string-valued construct data are written as netCDF
-                arrays of type char with an extra dimension denoting
-                the maximum string length, regardless of the selected
-                output dataset format.
+                strings for ``'NETCDF4'``, ``'ZARR3'``, and
+                ``'XARRAY'``. Other formats write character arrays
+                with an extra dimension for the maximum string length.
+                Set *string* to False to write character arrays for
+                ``'NETCDF4'`` and ``'XARRAY'`` as well.
 
                 See `cfdm.write` for details.
 

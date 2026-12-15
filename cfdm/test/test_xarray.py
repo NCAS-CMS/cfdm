@@ -76,6 +76,21 @@ class xarrayTest(unittest.TestCase):
             self.assertIsInstance(ds, xr.Dataset)
             str(ds)
 
+    def test_Field_to_xarray_strings(self):
+        """Test the string encoding and round trip of station names."""
+        f = cfdm.read("DSG_timeSeries_contiguous.nc")[0]
+        c = f.auxiliary_coordinate("cf_role=timeseries_id")
+
+        ds = cfdm.to_xarray(f)
+        self.assertEqual(ds["station_name"].dims, ("station",))
+        self.assertEqual(ds["station_name"].dtype, c.dtype)
+        g = cfdm.from_xarray(ds)[0]
+        self.assertTrue(f.equals(g))
+
+        ds = cfdm.write(f, fmt="XARRAY", string=False)
+        self.assertEqual(ds["station_name"].dims, ("station", "strlen8"))
+        self.assertEqual(ds["station_name"].dtype, "S1")
+
     def test_Field_to_xarray_groups(self):
         """Test Field.to_xarray with groups."""
         f = cfdm.example_field(0)

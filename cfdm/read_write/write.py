@@ -446,14 +446,11 @@ class write(ReadWrite):
 
         string: `bool`, optional
             By default string-valued construct data are written as
-            netCDF arrays of type string if the output dataset format
-            is ``'NETCDF4'`` or ``'ZARR3'``, or of type char with an
-            extra dimension denoting the maximum string length for any
-            other output dataset format (see the *fmt* parameter). If
-            *string* is False then string-valued construct data are
-            written as netCDF arrays of type char with an extra
-            dimension denoting the maximum string length, regardless
-            of the selected output dataset format.
+            strings for ``'NETCDF4'``, ``'ZARR3'``, and ``'XARRAY'``.
+            Other formats write character arrays with an extra
+            dimension for the maximum string length. Set *string* to
+            False to write character arrays for ``'NETCDF4'`` and
+            ``'XARRAY'`` as well.
 
             .. versionadded:: (cfdm) 1.8.0
 
