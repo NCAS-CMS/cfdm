@@ -445,12 +445,14 @@ class write(ReadWrite):
             details.
 
         string: `bool`, optional
-            By default string-valued construct data are written as
-            strings for ``'NETCDF4'``, ``'ZARR3'``, and ``'XARRAY'``.
-            Other formats write character arrays with an extra
-            dimension for the maximum string length. Set *string* to
-            False to write character arrays for ``'NETCDF4'`` and
-            ``'XARRAY'`` as well.
+            If True (the default) then string-valued construct data
+            are written as strings for formats that support it
+            (``'NETCDF4'``, ``'ZARR3'``, and ``'XARRAY'``), and
+            character arrays with an extra dimension
+            maximum-string-length dimension for all other formats. If
+            False then string-valued construct data are written as
+            character arrays with an extra dimension
+            maximum-string-length for all formats.
 
             .. versionadded:: (cfdm) 1.8.0
 

@@ -87,7 +87,7 @@ class xarrayTest(unittest.TestCase):
         g = cfdm.from_xarray(ds)[0]
         self.assertTrue(f.equals(g))
 
-        ds = cfdm.write(f, fmt="XARRAY", string=False)
+        ds = cfdm.to_xarray(f, string=False)
         self.assertEqual(ds["station_name"].dims, ("station", "strlen8"))
         self.assertEqual(ds["station_name"].dtype, "S1")
 
@@ -146,6 +146,33 @@ class xarrayTest(unittest.TestCase):
             [field1.equals(field0) for field0, field1 in zip(f, g)],
             [True] * len(f),
         )
+
+    def test_from_xarray_characters(self):
+        """Decode character arrays split along the string-length axis."""
+        f = cfdm.read("DSG_timeSeries_contiguous.nc")[0]
+        ds = cfdm.to_xarray(f, string=False)
+        ds = ds.chunk({"station": 2, "strlen8": 4})
+        g = cfdm.from_xarray(ds)[0]
+        self.assertTrue(f.equals(g))
+
+    def test_from_xarray_masked_characters(self):
+        """Preserve missing strings when reading raw character arrays."""
+        filename = "string_char.nc"
+        with xr.open_dataset(filename, decode_cf=False, chunks={}) as ds:
+            g = cfdm.from_xarray(ds[["c_months4m"]])[0]
+            self.assertEqual(
+                g.array.tolist(), ["January", None, "March", "April"]
+            )
+
+    def test_read_xarray_without_caching(self):
+        """Do not load array elements even if cache=True is explicit."""
+        f = cfdm.read("DSG_timeSeries_contiguous.nc", cache=False)[0]
+        self.assertFalse(f.coordinate("latitude").data.get_cached_elements())
+        ds = cfdm.to_xarray(f)
+        g = cfdm.from_xarray(ds)[0]
+        self.assertFalse(g.coordinate("latitude").data.get_cached_elements())
+        h = cfdm.read(ds, cache=True)[0]
+        self.assertFalse(h.coordinate("latitude").data.get_cached_elements())
 
     def test_to_xarray_domain(self):
         """Test cfdm.to_xarray with domain."""

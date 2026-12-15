@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 
 from ...conformance import FieldChecker, VariableNonConformance
+from ...data.dask_utils import cfdm_char_to_string
 from ...data.netcdfindexer import netcdf_indexer
 from ...decorators import _manage_log_level_via_verbosity
 from ...functions import abspath, is_log_level_debug
@@ -5866,11 +5867,12 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
         if size < 2:
             size = int(size)
 
-        if self._is_char(ncvar) and ndim >= 1:
+        is_char_array = ndim >= 1 and self._is_char(ncvar)
+        if is_char_array:
             # Has a trailing string-length dimension
             strlen = shape[-1]
             shape = shape[:-1]
-            dtype = np.dtype(f"U{strlen}")
+            dtype = np.dtype(f"U{max(1, strlen)}")
 
         dataset = variable.dataset
 
@@ -5913,6 +5915,28 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
                 # own Dask array (if the xarray 'chunks' argument was
                 # not `None`), or a `numpy` array (or similar).
                 array = variable.backend_accessor.data
+
+                if is_char_array:
+                    # The array is a character array, so we need to
+                    # convert it to a string array with one fewer
+                    # dimension. We can do this lazily in Dask.
+                    import dask.array as da
+
+                    missing_values = ()
+                    if g["mask"]:
+                        missing_values = (
+                            attributes.get("_FillValue", ""),
+                            attributes.get("missing_value"),
+                        )
+
+                    array = da.asanyarray(array).map_blocks(
+                        cfdm_char_to_string,
+                        encoding=attributes.get("_Encoding", "utf-8"),
+                        missing_values=missing_values,
+                        drop_axis=ndim - 1,
+                        dtype=dtype,
+                        meta=np.empty((0,) * len(shape), dtype=dtype),
+                    )
             else:
                 # For some backends, it's OK to store the actual
                 # variable inside the Dask array
@@ -6283,6 +6307,7 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
         if (
             not compression_index
             and g.get("cache")
+            and netcdf_kwargs["backend"] != "xarray"
             and construct_type != "field"
             and not aggregation_variable
         ):
