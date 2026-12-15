@@ -3,6 +3,8 @@ Version NEXTVERSION
 
 **2027-??-??**
 
+* Fix conversion to and from `xarray` with string- and char- valued
+  arrays (https://github.com/NCAS-CMS/cfdm/issues/455)
 * Fix bug in `cfdm.write` that prevented the writing of aggregation
   variables from remote datasets
   (https://github.com/NCAS-CMS/cfdm/issues/446)
