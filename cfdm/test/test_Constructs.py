@@ -87,6 +87,50 @@ class ConstructsTest(unittest.TestCase):
         self.assertTrue(c.equals(d, verbose=3))
         self.assertTrue(d.equals(c, verbose=3))
 
+    def test_Constructs_equals_cell_method_coordinate_qualifiers(self):
+        """Test cell method equality for coordinate-valued qualifiers."""
+        f = cfdm.example_field(0)
+        latitude_key, latitude = f.coordinate("latitude", item=True)
+        longitude_key, longitude = f.coordinate("longitude", item=True)
+        cell_method_key = f.set_construct(
+            cfdm.CellMethod(
+                axes=("area",),
+                method="mean",
+                qualifiers={
+                    "where": latitude_key,
+                    "over": longitude_key,
+                },
+            )
+        )
+
+        # A renamed key still refers to the same coordinate.
+        g = f.copy()
+        latitude_axes = g.get_data_axes(latitude_key)
+        longitude_axes = g.get_data_axes(longitude_key)
+        latitude = g.del_construct(latitude_key)
+        longitude = g.del_construct(longitude_key)
+        renamed_key = "latitude_custom"
+        renamed_longitude_key = "longitude_custom"
+        g.set_construct(latitude, key=renamed_key, axes=latitude_axes)
+        g.set_construct(
+            longitude, key=renamed_longitude_key, axes=longitude_axes
+        )
+        cell_method = g.get_construct(cell_method_key)
+        cell_method.set_qualifier("where", renamed_key)
+        cell_method.set_qualifier("over", renamed_longitude_key)
+        self.assertTrue(f.equals(g))
+
+        # The same key may refer to a different coordinate in another field.
+        g = f.copy()
+        latitude_axes = g.get_data_axes(latitude_key)
+        longitude_axes = g.get_data_axes(longitude_key)
+        latitude = g.del_construct(latitude_key)
+        longitude = g.del_construct(longitude_key)
+        g.set_construct(latitude, key=longitude_key, axes=latitude_axes)
+        g.set_construct(longitude, key=latitude_key, axes=longitude_axes)
+        g.get_construct(cell_method_key).set_qualifier("where", latitude_key)
+        self.assertFalse(f.equals(g))
+
     def test_Constructs_domain_axis_identity(self):
         """Test the `domain_axis_identity` Constructs method."""
         c = self.c

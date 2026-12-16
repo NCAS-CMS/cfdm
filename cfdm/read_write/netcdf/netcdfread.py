@@ -6543,7 +6543,7 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
                 if (
                     not climatology
                     and qualifier in ("where", "over")
-                    and value in g["coordinates"][field_ncvar]
+                    and value in g["coordinates"].get(field_ncvar, ())
                 ):
                     # 'value' is a netCDF variable name, so store it
                     # in a dictionary. Elsewhere, this dictionary will
