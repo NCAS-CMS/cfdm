@@ -3895,6 +3895,13 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
                 if scalar:
                     ncscalar_to_axis[ncvar] = dimensions[0]
 
+                # Include cached coordinates in each field's coordinate list.
+                field_coordinates = g["coordinates"].setdefault(
+                    field_ncvar, []
+                )
+                if ncvar not in field_coordinates:
+                    field_coordinates.append(ncvar)
+
         # ------------------------------------------------------------
         # Add dimension or auxiliary coordinate constructs derived
         # from from tie point coordinate variables and bounds tie

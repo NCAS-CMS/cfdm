@@ -8,6 +8,7 @@ import unittest
 faulthandler.enable()  # to debug seg faults and timeouts
 
 import cfdm
+import netCDF4
 
 # Set up temporary files
 n_tmpfiles = 2
@@ -224,6 +225,30 @@ class CellMethodTest(unittest.TestCase):
 
         g.del_construct(key_y)
         self.assertFalse(g.has_construct(key_y))
+
+    def test_CellMethod_shared_coordinates(self):
+        """Test cell methods that reference coordinates shared by fields."""
+        with netCDF4.Dataset(tmpfile1, "w") as dataset:
+            dataset.createDimension("area", 2)
+            area_types = dataset.createVariable(
+                "area_types", str, ("area",)
+            )
+            area_types.standard_name = "area_type"
+            area_types[0] = "land"
+            area_types[1] = "sea"
+
+            for name in ("first", "second"):
+                field = dataset.createVariable(name, "f8", ("area",))
+                field.coordinates = "area_types"
+                field.cell_methods = "area: mean where area_types"
+                field[:] = [1.0, 2.0]
+
+        fields = cfdm.read(tmpfile1)
+        self.assertEqual(len(fields), 2)
+
+        for field in fields:
+            coordinate_key = field.cell_method().get_qualifier("where")
+            self.assertIn(coordinate_key, field.coordinates(todict=True))
 
 
 if __name__ == "__main__":
