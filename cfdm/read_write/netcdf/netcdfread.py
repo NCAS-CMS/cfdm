@@ -4668,6 +4668,9 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
     def _is_char(self, ncvar):
         """Return True if the netCDF variable has char datatype.
 
+        For xarray input, distinguish encoded byte character arrays
+        from native one-byte string arrays using CF encoding metadata.
+
         .. versionadded:: (cfdm) 1.7.0
 
         :Parameters:
@@ -4685,7 +4688,22 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
         True
 
         """
-        datatype = self.read_vars["variables"][ncvar].dtype
+        variable = self.read_vars["variables"][ncvar]
+        datatype = variable.dtype
+        if variable.backend_api == "xarray":
+            if datatype != "S1":
+                return False
+
+            encoding = variable.backend_accessor.encoding
+            # xarray records char_dim_name after removing the axis.
+            if "char_dim_name" in encoding:
+                return False
+
+            # Zarr's storage dtype can also be S1 for native strings.
+            return "_Encoding" in variable.attrs or (
+                encoding.get("dtype") == "S1" and "chunks" not in encoding
+            )
+
         char = datatype is not str and datatype.kind in "SU"
         if not char:
             return False

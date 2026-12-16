@@ -2,9 +2,12 @@ import datetime
 import faulthandler
 import unittest
 
+import numpy as np
+
 faulthandler.enable()  # to debug seg faults and timeouts
 
 import xarray as xr
+import zarr
 
 import cfdm
 
@@ -90,6 +93,50 @@ class xarrayTest(unittest.TestCase):
         ds = cfdm.to_xarray(f, string=False)
         self.assertEqual(ds["station_name"].dims, ("station", "strlen8"))
         self.assertEqual(ds["station_name"].dtype, "S1")
+
+    def test_to_xarray_one_character_strings(self):
+        """Preserve one-character strings in native and character arrays."""
+        for dtype in ("S1", "U1"):
+            with self.subTest(dtype=dtype):
+                values = np.array(["A", "B"], dtype=dtype)
+                f = cfdm.Field()
+                axis = f.set_construct(cfdm.DomainAxis(size=2))
+                f.set_data(cfdm.Data([1, 2]), axes=[axis])
+                labels = cfdm.AuxiliaryCoordinate(
+                    properties={"long_name": "label"},
+                    data=cfdm.Data(values),
+                )
+                f.set_construct(labels, axes=[axis])
+
+                ds = cfdm.to_xarray(f)
+                self.assertEqual(ds["auxiliary"].dims, ("dim",))
+                self.assertEqual(ds["auxiliary"].dtype, dtype)
+                g = cfdm.from_xarray(ds)[0]
+                self.assertTrue(f.equals(g))
+
+                ds = cfdm.to_xarray(f, string=False)
+                self.assertEqual(ds["auxiliary"].dims, ("dim", "strlen1"))
+                g = cfdm.from_xarray(ds)[0]
+                self.assertEqual(
+                    g.auxiliary_coordinate("long_name=label").array.tolist(),
+                    ["A", "B"],
+                )
+
+    def test_from_xarray_one_byte_strings(self):
+        """Do not concatenate native or already-decoded byte strings."""
+        values = np.array([b"A", b"B"], dtype="S1")
+        native = xr.Dataset({"labels": ("station", values)})
+        chars = xr.Dataset({"labels": (("station", "width"), values[:, None])})
+        chars["labels"].encoding["dtype"] = np.dtype("S1")
+
+        store = zarr.storage.MemoryStore()
+        native.to_zarr(store, mode="w", zarr_format=2)
+        with xr.open_zarr(store, decode_cf=False) as stored:
+            for ds in (native, xr.decode_cf(chars), stored):
+                (f,) = cfdm.from_xarray(ds)
+                self.assertEqual(f.shape, (2,))
+                self.assertEqual(f.dtype, values.dtype)
+                np.testing.assert_array_equal(f.array, values)
 
     def test_Field_to_xarray_groups(self):
         """Test Field.to_xarray with groups."""

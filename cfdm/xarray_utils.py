@@ -11,6 +11,9 @@ def from_xarray(ds, domain=False):
     `xarray` dataset to the fields or domains. No array elements are
     cached, and Dask character arrays with a trailing maximum-
     string-length dimension are converted lazily to string arrays.
+    In-memory one-byte string arrays are treated as native strings
+    unless their metadata identifies them as encoded character arrays
+    (for example, through the ``_Encoding`` attribute).
 
     `cfdm.from_xarray` treats the `xarray` dataset as if it were an
     in-memory view of a netCDF dataset (even if it wasn't created as
