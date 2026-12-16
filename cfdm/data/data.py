@@ -5667,7 +5667,7 @@ class Data(
         """
         return self._get_cached_elements().copy()
 
-    def get_filenames(self, normalise=False, per_chunk=False):
+    def get_filenames(self, normalise=False, per_chunk=False, to_string=False):
         """The names of files containing parts of the data array.
 
         Returns the names of any files that may be required to deliver
@@ -5688,6 +5688,10 @@ class Data(
                 the `numblocks` attribute).
 
                 .. versionadded:: (cfdm) 1.12.0.0
+
+            {{to_string: `bool`, optional}}
+
+                .. versionadded:: (cfdm) NEXTVERSION
 
         :Returns:
 
@@ -5736,7 +5740,9 @@ class Data(
                 ):
                     try:
                         filename = a.get_filename(
-                            normalise=normalise, default=None
+                            normalise=normalise,
+                            default=None,
+                            to_string=to_string,
                         )
                     except AttributeError:
                         pass
@@ -5773,7 +5779,9 @@ class Data(
             _force_mask_hardness=False, _force_to_memory=False
         ).values():
             try:
-                append(a.get_filename(normalise=normalise))
+                append(
+                    a.get_filename(normalise=normalise, to_string=to_string)
+                )
             except AttributeError:
                 pass
 

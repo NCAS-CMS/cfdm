@@ -1496,7 +1496,7 @@ class CFDMImplementation(Implementation):
         """
         return field.get_data_axes()
 
-    def get_filenames(self, parent, normalise=True):
+    def get_filenames(self, parent, normalise=True, to_string=False):
         """Return the name of the file or files containing the data.
 
         :Parameters:
@@ -1511,12 +1511,20 @@ class CFDMImplementation(Implementation):
 
                 .. versionadded:: (cfdm) 1.12.0.0
 
+            to_string: `bool`, optional
+                If True then convert any file name that is not a
+                string (e.g. a file-like object) to a string, if
+                possible. If False (the default) then file names are
+                returned as stored.
+
+                .. versionadded:: (cfdm) NEXTVERSION
+
         :Returns:
 
             `set`
 
         """
-        return parent.get_filenames(normalise=normalise)
+        return parent.get_filenames(normalise=normalise, to_string=to_string)
 
     def get_data_max(self, parent):
         """Use `get_data_maximum` instead (since cfdm version 1.8.0)."""

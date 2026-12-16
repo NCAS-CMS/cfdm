@@ -29,7 +29,7 @@ cfdm works for Linux, Mac and Windows operating systems.
 **Python versions**
 -------------------
 
-cfdm works for Python versions 3.10 or newer.
+cfdm works for Python versions 3.11 or newer.
 
 ----
 
@@ -185,7 +185,7 @@ Required
 
 The cfdm package requires:
 
-* `Python <https://www.python.org>`_, version 3.10 or newer.
+* `Python <https://www.python.org>`_, version 3.11 or newer.
 
 * `numpy <http://www.numpy.org>`_, version 2.0.0 or newer.
 
@@ -200,7 +200,7 @@ The cfdm package requires:
 
 * `h5py <https://pypi.org/project/h5py>`_, version 3.12.1 or newer.
 
-* `xnetcdf <https://pypi.org/project/xnetcdf>`_, version 0.1.0 or newer.
+* `xnetcdf <https://pypi.org/project/xnetcdf>`_, version 0.3.0 or newer.
 
 * `fsspec <https://pypi.org/project/fsspec>`_, version 2026.2.0 or
   newer.

@@ -20,8 +20,20 @@ Reading and writing
 
    cfdm.read 
    cfdm.write
-   cfdm.dataset_flatten
    cfdm.netcdf_indexer
+
+Conversion from and to xarray and iris
+--------------------------------------
+
+.. autosummary::
+   :nosignatures:
+   :toctree: function/
+   :template: function.rst
+
+   cfdm.from_xarray
+   cfdm.to_xarray
+   cfdm.from_iris
+   cfdm.to_iris
 
 Mathematical operations
 -----------------------
@@ -65,4 +77,5 @@ Miscellaneous
    cfdm.implementation
    cfdm.integer_dtype
    cfdm.log_level
+   cfdm.netcdf_flatten
    cfdm.unique_constructs

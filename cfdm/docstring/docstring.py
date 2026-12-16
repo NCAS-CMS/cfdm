@@ -1082,11 +1082,6 @@ _docstring_substitution_definitions = {
         computed and cached in memory. This can avoid the expense of
         re-reading the data from disk, or re-computing it, when the
         data is accessed on multiple occasions.""",
-    # cf_xarray
-    "{{cf_xarray description}}": """If the `cf_xarray` package (https://cf-xarray.readthedocs.io)
-        is installed then the `cf_xarray` accessors that allow some
-        interpretation of CF attributes will be present on
-        `xarray.DataArray` and `xarray.Dataset` objects.""",
     # sharding
     "{{sharding description}}": """
         When writing to a Zarr dataset, sharding provides a mechanism
@@ -1682,6 +1677,12 @@ _docstring_substitution_definitions = {
     "{{normalise: `bool`, optional}}": """normalise: `bool`, optional
                 If True then normalise to an absolute path. If False
                 (the default) then no normalisation is done.""",
+    # to_string
+    "{{to_string: `bool`, optional}}": """to_string: `bool`, optional
+                If True then a file name that is not a string (e.g. a
+                path-like or file-like object) is converted to a
+                string, if possible. If False (the default) then the
+                file name is returned as stored.""",
     # replace old
     "{{replace old: `str` or `None`, optional}}": """old: `str` or `None`, optional
                 The base directory structure to be replaced by
@@ -1718,16 +1719,6 @@ _docstring_substitution_definitions = {
 
                 Note that whenever data elements are displayed, they
                 are cached for fast future retrieval.""",
-    # xarray
-    "{{Returns xarray}}": """`xarray.Dataset` or `xarray.DataTree`
-                The equivalent `xarray` dataset.
-
-                If there are no sub-groups of the root group, or if
-                *group* is False, then an `xarray.Dataset` is
-                returned.
-
-                If there are sub-groups of the root group and *group*
-                is True, then an `xarray.DataTree` is returned.""",
     # ----------------------------------------------------------------
     # Method description substitutions (4 levels of indentation)
     # ----------------------------------------------------------------

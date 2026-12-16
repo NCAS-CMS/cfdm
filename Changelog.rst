@@ -1,13 +1,50 @@
 Version NEXTVERSION
-----------------
+-------------------
 
-**2026-10-??**
+**2027-??-??**
 
 * Handle the more general CF cell methods convention for statistics
   applying to portions of cells
   (https://github.com/NCAS-CMS/cfdm/issues/369)
+
+----
+
+Version NEXTVERSION
+-------------------
+
+**2027-??-??**
+
+* Fix bug in `cfdm.write` that prevented the writing of aggregation
+  variables from remote datasets
+  (https://github.com/NCAS-CMS/cfdm/issues/446)
+* Fix ``quadratic_latitude_longitude`` subsampling interpolation when
+  (https://github.com/NCAS-CMS/cfdm/issues/449)
+* Fix bug in `cfdm.read` that prevented the reading of aggregation
+  variables from a remote aggregation file
+  (https://github.com/NCAS-CMS/cfdm/issues/446)
+
+----
+
+Version 1.13.4.0
+----------------
+
+**2026-11-25**
+
+* Python 3.10 support removed
+  (https://github.com/NCAS-CMS/cfdm/issues/427)
+* New package-level functions to convert from and to `iris`:
+  `cfdm.from_iris` and `cfdm.to_iris`
+  (https://github.com/NCAS-CMS/cfdm/issues/443)
+* New package-level functions to convert from and to `xarray`:
+  `cfdm.from_xarray` and `cfdm.to_xarray`
+  (https://github.com/NCAS-CMS/cfdm/issues/441)
+* Fix the ordering of multipart geometry nodes when reading and
+  writing datasets (https://github.com/NCAS-CMS/cfdm/issues/439)
 * Fix providing a sequence of strings to the ``cfa`` keyword of
   `cfdm.write` (https://github.com/NCAS-CMS/cfdm/issues/435)
+* Changed dependency: ``Python>=3.11``
+* Changed dependency: ``xnetcdf>=0.3.0``
+* New optional dependency: ``ncdata>=0.4.0``
 
 ----
 
