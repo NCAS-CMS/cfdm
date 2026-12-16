@@ -8,6 +8,77 @@ instance, as would be passed to `dask.array.map_blocks`.
 import numpy as np
 
 
+def cfdm_char_to_string(array, encoding, missing_values):
+    """Convert character arrays to Unicode string arrays.
+
+    Characters along the last axis are joined to form each string, so
+    the returned array has one fewer dimension than *array*. A string
+    is masked if all of its characters are masked, or if the complete
+    decoded string matches a value in *missing_values*. Individual
+    characters are not compared with *missing_values*.
+
+    .. versionadded:: (cfdm) NEXTVERSION
+
+    :Parameters:
+
+        array: `numpy.ndarray`
+            A byte or Unicode character array. The last dimension
+            contains the characters of each string.
+
+        encoding: `str`
+            The encoding used to decode byte strings.
+
+        missing_values: sequence
+            Values to mask in the resulting string array. Each element
+            may be a scalar or an array of values.
+
+    :Returns:
+
+        `numpy.ndarray`
+            The Unicode string array, masked where appropriate.
+
+    **Examples**
+
+    >>> a = np.array([[b'a', b'b', b''], [b'c', b'd', b'e']], dtype='S1')
+    >>> cfdm_char_to_string(a, encoding='utf-8', missing_values=())
+    array(['ab', 'cde'], dtype='<U3')
+
+    """
+    shape = array.shape[:-1]
+    length = array.shape[-1]
+    mask = None
+    if np.ma.isMaskedArray(array):
+        mask = np.ma.getmaskarray(array).all(axis=-1)
+        array = array.filled("")
+
+    if length:
+        dtype = array.dtype
+        string_dtype = np.dtype(f"{dtype.kind}{length}").newbyteorder(
+            dtype.byteorder
+        )
+        strings = np.ascontiguousarray(array).view(string_dtype).reshape(shape)
+        if dtype.kind == "S":
+            strings = np.char.decode(strings, encoding)
+
+        strings = strings.astype(f"U{length}", copy=False)
+    else:
+        strings = np.zeros(shape, dtype="U1")
+
+    for values in missing_values:
+        values = np.asarray(values)
+        if values.dtype.kind == "S":
+            values = np.char.decode(values, encoding)
+
+        if values.dtype.kind == "U":
+            missing = np.isin(strings, values)
+            mask = missing if mask is None else mask | missing
+
+    if mask is not None and mask.any():
+        strings = np.ma.array(strings, mask=mask, copy=False)
+
+    return strings
+
+
 def cfdm_to_memory(a):
     """Return an in-memory version of *a*.
 

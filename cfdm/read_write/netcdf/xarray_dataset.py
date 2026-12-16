@@ -285,6 +285,9 @@ class XarrayVariable:
     def to_xarray(self):
         """Return the `xarray` variable.
 
+        Character arrays carry their netCDF encoding so that the
+        trailing character dimension can be identified on read.
+
         .. versionadded:: (cfdm) 1.13.2.0
 
         :Returns:
@@ -308,6 +311,8 @@ class XarrayVariable:
         var = xr.DataArray(
             data=data, dims=self.dimensions, name=self.name, attrs=self.attrs
         )
+        if self.datatype == "S1":
+            var.encoding["dtype"] = self.datatype
 
         # Decode times, if requested and if possible.
         if self._decode_times:

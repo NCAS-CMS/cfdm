@@ -8,8 +8,12 @@ def from_xarray(ds, domain=False):
     operation which does two things: it maps the `xarray` dataset
     variables and attributes onto CF constructs; and it copies
     pointers to the arrays describing the actual data, from the
-    `xarray` dataset to the fields or domains. No actual data is
-    copied.
+    `xarray` dataset to the fields or domains. No array elements are
+    cached, and Dask character arrays with a trailing maximum-
+    string-length dimension are converted lazily to string arrays.
+    In-memory one-byte string arrays are treated as native strings
+    unless their metadata identifies them as encoded character arrays
+    (for example, through the ``_Encoding`` attribute).
 
     `cfdm.from_xarray` treats the `xarray` dataset as if it were an
     in-memory view of a netCDF dataset (even if it wasn't created as
@@ -118,7 +122,7 @@ def from_xarray(ds, domain=False):
     return read(ds, domain=domain)
 
 
-def to_xarray(f, group=True):
+def to_xarray(f, group=True, string=True):
     """Convert CF field or domain constructs to an `xarray` dataset.
 
     `cfdm.to_xarray` is an in-memory operation which does two things:
@@ -171,6 +175,15 @@ def to_xarray(f, group=True):
             fields, domains, or their components. If True (the
             default) then any sub-groups will be created and
             populated.
+
+        string: `bool`, optional
+            If True (the default) then string-valued constructs are
+            represented as string arrays. If False, they are
+            represented as character arrays with an extra trailing
+            string-length dimension. Creating character arrays may
+            load string data into memory.
+
+            .. versionadded:: (cfdm) NEXTVERSION
 
     :Returns:
 
@@ -241,4 +254,4 @@ def to_xarray(f, group=True):
 
     from . import write
 
-    return write(f, fmt="XARRAY", group=group)
+    return write(f, fmt="XARRAY", group=group, string=string)

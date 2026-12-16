@@ -551,7 +551,8 @@ _docstring_substitution_definitions = {
             penultimate array elements will be cached from coordinate
             bounds when there are two bounds per cell. For remote
             data, setting *cache* to False may speed up the parsing of
-            the file.""",
+            the file. Ignored for the xarray backend, which does not
+            cache array elements.""",
     # read dask_chunks
     "{{read dask_chunks: `str`, `int`, `None`, or `dict`, optional}}": """dask_chunks: `str`, `int`, `None`, or `dict`, optional
             Specify the Dask chunking for data. May be one of the

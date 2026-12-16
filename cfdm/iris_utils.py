@@ -104,9 +104,14 @@ def to_iris(f):
 
     >>> from ncdata.xarray import from_xarray as ncdata_from_xarray
     >>> from ncdata.iris import to_iris as ncdata_to_iris
-    >>> ds = cfdm.to_xarray(f)
+    >>> ds = cfdm.to_xarray(f, string=False)
     >>> n = ncdata_from_xarray(ds)
     >>> c = ncdata_to_iris(n)
+
+    The `ncdata` Iris adapter expects single-byte character arrays
+    with a trailing string-length dimension, which is ensured by
+    setting ``string=False`` in the `to_xarray` call in the above
+    code.
 
     .. versionadded:: 1.13.4.0
 
@@ -168,6 +173,6 @@ def to_iris(f):
 
     from cfdm import to_xarray
 
-    ds = to_xarray(f)
+    ds = to_xarray(f, string=False)
     n = from_xarray(ds)
     return to_iris(n)
