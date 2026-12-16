@@ -3,6 +3,17 @@ Version NEXTVERSION
 
 **2027-??-??**
 
+* Handle the more general CF cell methods convention for statistics
+  applying to portions of cells
+  (https://github.com/NCAS-CMS/cfdm/issues/369)
+
+----
+
+Version NEXTVERSION
+-------------------
+
+**2027-??-??**
+
 * Fix bug in `cfdm.write` that prevented the writing of aggregation
   variables from remote datasets
   (https://github.com/NCAS-CMS/cfdm/issues/446)
