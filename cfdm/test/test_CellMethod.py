@@ -212,9 +212,7 @@ class CellMethodTest(unittest.TestCase):
         for cm in h.cell_methods(todict=True).values():
             if cm.get_qualifier("over", None) == key_y:
                 cm.del_qualifier("over")
-        h.cell_methods(todict=True).popitem()[1].set_qualifier(
-            "where", key_y
-        )
+        h.cell_methods(todict=True).popitem()[1].set_qualifier("where", key_y)
         with self.assertRaisesRegex(
             ValueError, "referenced by cell method construct"
         ):

@@ -359,12 +359,8 @@ class Constructs(Container, core_Constructs):
         axis0_to_axis1 = {
             axis0: axis1 for axis1, axis0 in axis1_to_axis0.items()
         }
-        coordinate_keys1 = set(
-            other._construct_dict("dimension_coordinate")
-        )
-        coordinate_keys1.update(
-            other._construct_dict("auxiliary_coordinate")
-        )
+        coordinate_keys1 = set(other._construct_dict("dimension_coordinate"))
+        coordinate_keys1.update(other._construct_dict("auxiliary_coordinate"))
 
         for cm0, cm1 in zip(
             tuple(cell_methods0.values()), tuple(cell_methods1.values())
@@ -428,9 +424,7 @@ class Constructs(Container, core_Constructs):
             for qualifier in ("where", "over"):
                 key1 = cm1.get_qualifier(qualifier, None)
                 if key1 in coordinate_keys1:
-                    cm1.set_qualifier(
-                        qualifier, key1_to_key0.get(key1, key1)
-                    )
+                    cm1.set_qualifier(qualifier, key1_to_key0.get(key1, key1))
 
             if not cm0.equals(
                 cm1,
