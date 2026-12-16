@@ -107,6 +107,9 @@ class ConstructsTest(unittest.TestCase):
         g = f.copy()
         latitude_axes = g.get_data_axes(latitude_key)
         longitude_axes = g.get_data_axes(longitude_key)
+        cell_method = g.get_construct(cell_method_key)
+        cell_method.del_qualifier("where")
+        cell_method.del_qualifier("over")
         latitude = g.del_construct(latitude_key)
         longitude = g.del_construct(longitude_key)
         renamed_key = "latitude_custom"
@@ -115,7 +118,6 @@ class ConstructsTest(unittest.TestCase):
         g.set_construct(
             longitude, key=renamed_longitude_key, axes=longitude_axes
         )
-        cell_method = g.get_construct(cell_method_key)
         cell_method.set_qualifier("where", renamed_key)
         cell_method.set_qualifier("over", renamed_longitude_key)
         self.assertTrue(f.equals(g))
@@ -124,11 +126,15 @@ class ConstructsTest(unittest.TestCase):
         g = f.copy()
         latitude_axes = g.get_data_axes(latitude_key)
         longitude_axes = g.get_data_axes(longitude_key)
+        cell_method = g.get_construct(cell_method_key)
+        cell_method.del_qualifier("where")
+        cell_method.del_qualifier("over")
         latitude = g.del_construct(latitude_key)
         longitude = g.del_construct(longitude_key)
         g.set_construct(latitude, key=longitude_key, axes=latitude_axes)
         g.set_construct(longitude, key=latitude_key, axes=longitude_axes)
-        g.get_construct(cell_method_key).set_qualifier("where", latitude_key)
+        cell_method.set_qualifier("where", latitude_key)
+        cell_method.set_qualifier("over", longitude_key)
         self.assertFalse(f.equals(g))
 
     def test_Constructs_domain_axis_identity(self):

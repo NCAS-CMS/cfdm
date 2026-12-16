@@ -512,6 +512,26 @@ class Constructs(abstract.Container):
                         f"{xid!r}"
                     )
         else:
+            # Cell method qualifiers affect the interpretation of the
+            # data, so their coordinate constructs must not be removed
+            # independently.
+            if key in self._construct_dict(
+                "dimension_coordinate"
+            ) or key in self._construct_dict("auxiliary_coordinate"):
+                for cm_key, cm in self._construct_dict("cell_method").items():
+                    if key in (
+                        cm.get_qualifier("where", None),
+                        cm.get_qualifier("over", None),
+                    ):
+                        if default is None:
+                            return default
+
+                        raise ValueError(
+                            f"Can't remove coordinate construct {key!r} "
+                            "that is referenced by cell method construct "
+                            f"{cm_key!r}"
+                        )
+
             # Remove references to the removed construct in coordinate
             # reference constructs
             coordinate_references = self._construct_dict(
@@ -527,13 +547,6 @@ class Constructs(abstract.Container):
                         coordinate_conversion.set_domain_ancillary(term, None)
 
                 ref.del_coordinate(key, None)
-
-            # Remove references to the removed construct in cell
-            # method constructs
-            for cm in self._construct_dict("cell_method").values():
-                for qualifier in ("where", "over"):
-                    if key == cm.get_qualifier(qualifier, None):
-                        cm.del_qualifier(qualifier, None)
 
         out = self._pop(key, None)
 

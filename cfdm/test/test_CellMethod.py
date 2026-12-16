@@ -198,9 +198,34 @@ class CellMethodTest(unittest.TestCase):
         cms = tuple(cms.items())
         cm0 = cms[0][1]
         cm4 = cms[4][1]
+
+        # A coordinate used by a cell method cannot be removed until the
+        # dependent qualifiers have been changed or removed.
+        with self.assertRaisesRegex(
+            ValueError, "referenced by cell method construct"
+        ):
+            g.del_construct(key_y)
+        self.assertTrue(cm0.has_qualifier("over"))
+        self.assertTrue(cm4.has_qualifier("over"))
+
+        h = g.copy()
+        for cm in h.cell_methods(todict=True).values():
+            if cm.get_qualifier("over", None) == key_y:
+                cm.del_qualifier("over")
+        h.cell_methods(todict=True).popitem()[1].set_qualifier(
+            "where", key_y
+        )
+        with self.assertRaisesRegex(
+            ValueError, "referenced by cell method construct"
+        ):
+            h.del_construct(key_y)
+
+        for cm in g.cell_methods(todict=True).values():
+            if cm.get_qualifier("over", None) == key_y:
+                cm.del_qualifier("over")
+
         g.del_construct(key_y)
-        self.assertFalse(cm0.has_qualifier("over"))
-        self.assertFalse(cm4.has_qualifier("over"))
+        self.assertFalse(g.has_construct(key_y))
 
 
 if __name__ == "__main__":
