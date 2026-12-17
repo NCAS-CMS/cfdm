@@ -27,6 +27,7 @@ class read(ReadWrite):
     * netCDF-3
     * Zarr v3
     * Zarr v2
+    * Icechunk
     * Kerchunk
     * UK Met Office PP
     * UK Met Office fields file
@@ -138,7 +139,8 @@ class read(ReadWrite):
             ``'netCDF'``    A netCDF-3 or netCDF-4 dataset
             ``'CDL'``       A text CDL file of a netCDF dataset
             ``'Zarr'``      A Zarr v2 (xarray) or Zarr v3 dataset
-            ``'Kerchunk'``  A Kerchunked dataset
+            ``'Icechunk'``  An Icechunk dataset
+            ``'Kerchunk'``  A Kerchunk dataset
             ``'UM'``        A UK Met Office PP or fields file dataset
             ``'GRIB'``      A GRIB dataset
             ==============  ==========================================
@@ -337,7 +339,7 @@ class read(ReadWrite):
         followlinks=False,
         cdl_string=False,
         extra_read_vars=None,
-        group_dimension_search="closest_ancestor",
+        group_dimension_search=None,
         um=None,
         _noncompliance_report=False,
         **kwargs,
@@ -580,7 +582,7 @@ class read(ReadWrite):
 
         # Recognised netCDF dataset formats
         self.netCDF_dataset_types = set(
-            ("netCDF", "CDL", "Zarr", "Kerchunk", "PP/UM")
+            ("netCDF", "CDL", "Zarr", "Kerchunk", "Icechunk", "PP/UM")
         )
 
         # Allowed dataset formats
