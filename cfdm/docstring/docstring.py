@@ -190,8 +190,8 @@ _docstring_substitution_definitions = {
             * Any of the following backend objects (see the *backend*
               parameter) that accesses the dataset: `pyfive.File`,
               `zarr.Group`, `umfive.File`, `netCDF4.Dataset`,
-              `scipy.io.netcdf_file`, `h5py.File`, `xarray.Dataset`,
-              and `xarray.DataTree`.
+              `scipy.io.netcdf_file`, `grfive.File`, `xarray.Dataset`,
+              `xarray.DataTree`, and `h5py.File`.
 
             * An `xnetcdf.Dataset` object that accesses the dataset.
 
@@ -371,8 +371,8 @@ _docstring_substitution_definitions = {
             By default *backend* is `None`, which is equivalent to
             providing the ordered sequence of backends:
 
-            ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'netcdf_file',
-            'h5py', 'xarray')``
+            ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'scipy',
+            'grfive', 'xarray', 'h5py')``
 
             If the dataset is given as a (subclass of a) backend
             object, then that backend must be one of the backends
@@ -383,25 +383,28 @@ _docstring_substitution_definitions = {
             read attempts, which can be expensive, especially for
             remote datasets.
 
-            The available backends, and the formats they can read,
-            are:
+            The available backends, and the formats they would
+            typically read by default (even though are some backends
+            can read more other formats, too), are:
 
-            =================  ======================  ===================
-            Backend            Library                 Dataset formats
-            =================  ======================  ===================
-            ``'pyfive'``       `pyfive`                netCDF-4
-            ``'zarr'``         `zarr`                  Zarr, Kerchunk
-            ``'umfive'``       `umfive`                PP, fields file
-            ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
-            ``'netcdf_file'``  `scipy.io.netcdf_file`  netCDF-3
-            ``'h5py'``         `h5py`                  netCDF-4
-            ``'xarray'``       `xarray`                netCDF-4, netCDF-3,
-                                                       Zarr, Kerchunk,
-                                                       GRIB
-            =================  ======================  ===================
+            =============  =========  ===========================
+            Backend        Library    Dataset formats
+            =============  =========  ===========================
+            ``'pyfive'``   `pyfive`   netCDF-4
+            ``'zarr'``     `zarr`     Zarr v3, Zarr v2, Icechunk,
+                                      Kerchunk
+            ``'umfive'``   `umfive`   PP, fields file
+            ``'netCDF4'``  `netCDF4`  netCDF-4, netCDF-3
+            ``'scipy'``    `scipy`    netCDF-3
+            ``'grfive'``   `grfive`   GRIB
+            ``'xarray'``   `xarray`   Kerchunk
+            ``'h5py'``     `h5py`     netCDF-4
+            =============  =========  ===========================
 
-            Note that the `xarray` library is itself an interface to
-            other backends.
+            Performance may be improved by specifying a backend
+            library, as this reduces or removes unsuccessful dataset
+            read attempts, which can be expensive, especially for
+            remote datasets.
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
@@ -439,6 +442,16 @@ _docstring_substitution_definitions = {
                 can't be set to a different value. The ``filename``
                 argument cannot be provided.
 
+            * ``'grfive_options'``
+
+                Keyword arguments that are passed to `grfive.File`
+                when opening a dataset with the ``'grfive'``
+                backend. Setting to `None` (the default) is equivalent
+                to providing an empty dictionary. The keyword argument
+                ``mode='r'`` is always automatically applied, even
+                when not provided, and can't be set to a different
+                value. The ``filename`` argument can not be provided.
+
             * ``'netCDF4_options'``
 
                 Keyword arguments that are passed to `netCDF4.Dataset`
@@ -448,15 +461,16 @@ _docstring_substitution_definitions = {
                 can't be set to a different value. The ``filename``
                 argument cannot be provided.
 
-            * ``'netcdf_file_options'``
+            * ``'scipy_options'``
 
                 Keyword arguments that are passed to
                 `scipy.io.netcdf_file` when opening a dataset with the
-                ``'netcdf_file'`` backend. The keyword arguments
-                ``mode='r'`` and ``mmap=True`` are always
-                automatically applied, even when not provided, and
-                can't be set to different values. The ``filename``
-                argument cannot be provided.
+                ``'scipy'`` backend. Setting to `None` (the default)
+                is equivalent to providing an empty dictionary. The
+                keyword arguments ``mode='r'`` and ``mmap=True`` are
+                always automatically applied, even when not provided,
+                and can't be set to different values. The ``filename``
+                argument can not be provided.
 
             * ``'h5py_options'``
 
@@ -849,20 +863,25 @@ _docstring_substitution_definitions = {
             after the first successful read. The available backends
             are:
 
-            =================  ======================
-            Backend            Library
-            =================  ======================
-            ``'pyfive'``       `pyfive`
-            ``'zarr'``         `zarr`
-            ``'netCDF4'``      `netCDF4`
-            ``'netcdf_file'``  `scipy.io.netcdf_file`
-            ``'h5py'``         `h5py`
-            =================  ======================
+            =============  =========
+            Backend        Library
+            =============  =========
+            ``'pyfive'``   `pyfive`
+            ``'zarr'``     `zarr`
+
+            ``'umfive'``   `umfive`
+            ``'netCDF4'``  `netCDF4`
+            ``'scipy'``    `scipy`
+            ``'grfive'``   `grfive`
+            ``'xarray'``   `xarray`
+            ``'h5py'``     `h5py`
+            =============  =========
 
             By default *cfa_backend* is `None`, which is equivalent to
             providing the ordered sequence of backends:
 
-            ``('pyfive', 'zarr', 'netCDF4', 'netcdf_file', 'h5py')``
+            ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'scipy',
+            'grfive', 'xarray', 'h5py')``
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
@@ -970,57 +989,12 @@ _docstring_substitution_definitions = {
     "{{read group_dimension_search: `str`, optional}}": """group_dimension_search: `str`, optional
             How to interpret a dimension name that contains no
             group-separator characters, such as ``dim`` (as opposed to
-            ``group/dim``, ``/group/dim``, ``../dim``, etc.). The
-            *group_dimension_search* parameter must be one of:
+            ``group/dim``, ``/group/dim``, ``../dim``, etc.).
 
-            * ``'closest_ancestor'``
-
-              This is the default and is the behaviour defined by the
-              CF conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is the same as the
-              dimension with the same name and size in an ancestor
-              group, if one exists. If multiple such dimensions exist,
-              then the correspondence is with the dimension in the
-              ancestor group that is **closest** to the sub-group
-              (i.e. that is furthest away from the root group).
-
-            * ``'furthest_ancestor'``
-
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is the same as the
-              one with the same name and size in an ancestor group, if
-              one exists. If multiple such dimensions exist, then the
-              correspondence is with the dimension in the ancestor
-              group that is **furthest away** from the sub-group
-              (i.e. that is closest to the root group).
-
-            * ``'local'``
-
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the Zarr sub-group dimension is different to
-              any with the same name and size in all ancestor groups.
-
-            .. note:: For a netCDF dataset, for which it is always
-                      well-defined in which group a dimension is
-                      defined, *group_dimension_search* may only take
-                      the default value of ``'closest_ancestor'``,
-                      which applies the behaviour defined by the CF
-                      conventions (section 2.7 Groups).
-
-                      For a Zarr dataset, for which there is no means
-                      of indicating whether or not the same dimension
-                      names that appear in different groups correspond
-                      to each other, setting this parameter may be
-                      necessary for the correct interpretation of the
-                      dataset in the event that its dimensions are
-                      named in a manner that is inconsistent with CF
-                      rules defined by the CF conventions (section 2.7
-                      Groups).""",
+            *group_dimension_search* was deprecated at version
+            NEXTVERSION. Use ``backend_options={'zarr_options':
+            {'cf_mapping': {'dimension_search': <value>}}}``
+            instead. See `xnetcdf.Dataset` for details.""",
     # read um
     "{{read um: `dict` or `None`, optional}}": """um: `dict` or `None`, optional
             For Met Office (UK) PP files and Met Office (UK) fields

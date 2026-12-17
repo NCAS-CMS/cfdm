@@ -573,7 +573,6 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
                 nc = xnetcdf.Dataset(
                     dataset,
                     backend=g["backend"],
-                    zarr_dimension_search=g["group_dimension_search"],
                     structural_metadata_strategy="maximal",
                     **g["backend_options"],
                 )
@@ -904,7 +903,7 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
         dataset_type=None,
         cdl_string=False,
         ignore_unknown_type=False,
-        group_dimension_search="closest_ancestor",
+        group_dimension_search=None,
         um=None,
         _noncompliance_report=False,
     ):
@@ -1095,8 +1094,10 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
                 .. versionadded:: (cfdm) 1.11.2.0
 
             group_dimension_search: `str`, optional
-                How to interpret a group dimension name that has no
-                path. See `cfdm.read` for details.
+                *group_dimension_search* was deprecated at version
+                NEXTVERSION. Use ``backend_options={'zarr_options':
+                {'cf_mapping': {'dimension_search': <value>}}``
+                instead See `cfdm.read` for details.
 
                 .. versionadded:: (cfdm) 1.13.0.0
 
@@ -1269,6 +1270,15 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
                     f"Got {backend_options!r}, expected a subset "
                     f"of {valid_options}"
                 )
+
+        if group_dimension_search is not None:
+            raise ValueError(
+                "'group_dimension_search' was deprecated at version "
+                "NEXTVERSION. Use "
+                "backend_options={'zarr_options': {'cf_mapping': "
+                f"{{'dimension_search': {group_dimension_search!r}}}}}}} "
+                "instead. See xnetcdf.Dataset for details."
+            )
 
         # ------------------------------------------------------------
         # Parse the 'external' keyword parameter
@@ -1495,7 +1505,6 @@ class NetCDFRead(IORead, FieldChecker, NetCDFCheckerMixin):
             # attributes?
             "warn_valid": bool(warn_valid),
             "valid_properties": set(("valid_min", "valid_max", "valid_range")),
-            "group_dimension_search": group_dimension_search,
             # --------------------------------------------------------
             # Domains (CF>=1.9)
             # --------------------------------------------------------
